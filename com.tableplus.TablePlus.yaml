@@ -1,0 +1,52 @@
+app-id: com.tableplus.TablePlus
+runtime: org.gnome.Platform
+runtime-version: '49'
+sdk: org.gnome.Sdk
+command: tableplus
+
+finish-args:
+  - --share=network
+  - --share=ipc
+  - --socket=fallback-x11
+  - --socket=wayland
+  - --device=dri
+  - --filesystem=home
+  - --talk-name=org.freedesktop.secrets
+
+modules:
+  - name: gtksourceview3
+    config-opts:
+      - --disable-gir-doc
+      - --disable-vapi
+    build-options:
+      cflags: "-Wno-error=incompatible-pointer-types"
+    sources:
+      - type: archive
+        url: https://download.gnome.org/sources/gtksourceview/3.24/gtksourceview-3.24.11.tar.xz
+        sha256: 691b074a37b2a307f7f48edc5b8c7afa7301709be56378ccf9cc9735909077fd
+
+  - name: tableplus
+    buildsystem: simple
+    build-commands:
+      - ar x tableplus.deb
+      - tar --zstd -xf data.tar.zst
+      - cp -r opt/tableplus/* /app/
+      - chmod +x /app/tableplus
+      - mkdir -p /app/bin
+      - ln -s /app/tableplus /app/bin/tableplus
+      - mkdir -p /app/share/applications
+      - install -Dm644 /app/tableplus.desktop /app/share/applications/com.tableplus.TablePlus.desktop || true
+    sources:
+      - type: file
+        url: https://deb.tableplus.com/debian/24/pool/main/t/tableplus/tableplus_0.1.284_amd64.deb
+        sha256: c109b4b821ad8f96aa01e347f1b23612c1f83110ce859cae074e27fbeae76906
+        dest-filename: tableplus.deb
+        only-arches:
+          - x86_64
+
+      - type: file
+        url: https://deb.tableplus.com/debian/24-arm/pool/main/t/tableplus/tableplus_0.1.284_arm64.deb
+        sha256: 5d579286c369eeec6dcfeafd595d4e8402db29b7dbcfbe054e4326f63c787341
+        dest-filename: tableplus.deb
+        only-arches:
+          - aarch64
