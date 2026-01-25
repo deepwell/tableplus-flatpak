@@ -35,7 +35,11 @@ modules:
       - mkdir -p /app/bin
       - ln -s /app/tableplus /app/bin/tableplus
       - mkdir -p /app/share/applications
-      - install -Dm644 /app/tableplus.desktop /app/share/applications/com.tableplus.TablePlus.desktop || true
+      - mkdir -p /app/share/icons/hicolor/256x256/apps
+      - cp /app/resource/image/tableplus.png /app/share/icons/hicolor/256x256/apps/com.tableplus.TablePlus.png
+      - sed -i 's|^Icon=.*|Icon=com.tableplus.TablePlus|' opt/tableplus/tableplus.desktop
+      - sed -i 's|^Exec=.*|Exec=tableplus|' opt/tableplus/tableplus.desktop
+      - install -Dm644 opt/tableplus/tableplus.desktop /app/share/applications/com.tableplus.TablePlus.desktop
     sources:
       - type: file
         url: https://deb.tableplus.com/debian/24/pool/main/t/tableplus/tableplus_0.1.284_amd64.deb
